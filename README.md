@@ -2,7 +2,8 @@
 
 **How shiny will your face get today?** Shine Index is a free, open-source web tool that turns local weather into a 0-10 face-shine score and shows the hour your T-zone is most likely to shine.
 
-- Live demo: https://rocksit2013.github.io/shine-index/
+- Official hosted tool: https://pleasingcare.com/shine-index/
+- GitHub Pages mirror: https://rocksit2013.github.io/shine-index/
 - No sign-up, no API key, no tracking. One HTML file and one small JavaScript module.
 - Weather data from [Open-Meteo](https://open-meteo.com/) (free, CC BY 4.0).
 
