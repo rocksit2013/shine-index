@@ -3,327 +3,263 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Shine Index: How Shiny Will Your Face Get Today? (Free Forecast)</title>
-<meta name="description" content="Free, open-source Shine Index: a 0-10 face-shine forecast for any city, built from local heat, dew point, humidity and UV. See today's peak shine hour and the shiniest US cities." />
-<link rel="canonical" href="https://rocksit2013.github.io/shine-index/" />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="Shine Index: today's face-shine forecast for your city" />
-<meta property="og:description" content="A free 0-10 forecast of how fast your T-zone will get shiny today, from local heat, humidity, dew point and UV." />
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Shine Index",
-  "url": "https://rocksit2013.github.io/shine-index/",
-  "applicationCategory": "LifestyleApplication",
-  "operatingSystem": "Any (web browser)",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Open-source 0-10 face-shine forecast built from local temperature, dew point, relative humidity and UV index. Weather data by Open-Meteo.",
-  "license": "https://opensource.org/licenses/MIT",
-  "publisher": { "@type": "Organization", "name": "PleasingCare", "url": "https://pleasingcare.com" }
-}
-</script>
+<title>PleasingCare Shine Index — Offline Face-Shine Climate &amp; Weather Estimator</title>
+<meta name="description" content="Free, MIT open-source 0-10 daytime face-shine estimator running 100% offline in your browser across 30 US city seasonal climate benchmarks or custom weather inputs." />
+<link rel="canonical" href="https://pleasingcare.com/shine-index/" />
 <style>
-  :root {
-    --ink: #1d2622; --muted: #5d6a63; --bg: #f7f4ee; --card: #fff; --line: #e5e0d6;
-    --green: #1c5b43; --green-soft: #e7f1ec;
-    --l0: #8fbfa6; --l1: #c4cf7a; --l2: #e8b955; --l3: #e08a3c; --l4: #c9503a;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  a { color: var(--green); }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 56px; }
-  header h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.01em; }
-  header p { margin: 0 0 20px; color: var(--muted); font-size: 17px; }
-  .search { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-  .search input { flex: 1 1 260px; padding: 13px 15px; font-size: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-  button { font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--green); padding: 12px 16px; background: var(--green); color: #fff; font-weight: 600; }
-  button.ghost { background: #fff; color: var(--green); }
-  button:disabled { opacity: .6; cursor: wait; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin-bottom: 18px; }
-  .result-top { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
-  .dial { width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: 0 0 auto; }
-  .dial b { font-size: 44px; line-height: 1; display: block; text-align: center; }
-  .dial span { font-size: 13px; display: block; text-align: center; opacity: .92; }
-  .place { font-size: 22px; font-weight: 700; margin: 0; }
-  .level { font-size: 18px; font-weight: 600; margin: 2px 0; }
-  .note { color: var(--muted); margin: 0; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 18px; }
-  .fact { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
-  .fact small { color: var(--muted); display: block; font-size: 13px; }
-  .fact strong { font-size: 18px; }
-  .bars { display: flex; align-items: flex-end; gap: 3px; height: 110px; margin-top: 18px; padding-top: 8px; border-top: 1px dashed var(--line); }
-  .bar { flex: 1; border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
-  .bar.peak { outline: 2px solid var(--ink); outline-offset: 1px; }
-  .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .tip { background: var(--green-soft); border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-  textarea { width: 100%; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-top: 10px; display: none; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); font-size: 15px; }
-  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
-  td .pill { display: inline-block; min-width: 46px; text-align: center; color: #fff; border-radius: 999px; padding: 1px 10px; font-weight: 700; }
-  .scale { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; margin-top: 8px; }
-  .scale span { padding: 2px 10px; border-radius: 999px; color: #fff; }
-  footer { color: var(--muted); font-size: 14px; margin-top: 26px; }
-  footer p { margin: 6px 0; }
-  .status { color: var(--muted); min-height: 24px; margin: -6px 0 12px; }
-  .unit-toggle { margin-left: auto; }
-  body.embed .wrap { padding: 10px; max-width: 420px; }
-  body.embed header, body.embed .search, body.embed #board, body.embed footer, body.embed .actions, body.embed #embedCode { display: none !important; }
-  body.embed .card { margin: 0; padding: 16px; }
-  body.embed .dial { width: 96px; height: 96px; }
-  body.embed .dial b { font-size: 32px; }
-  .credit { display: none; font-size: 13px; margin-top: 10px; }
-  .who { flex: 1; min-width: 220px; }
-  @media (max-width: 520px) {
-    header h1 { font-size: 25px; }
-    .result-top { gap: 14px; }
-    .dial { width: 96px; height: 96px; }
-    .dial b { font-size: 32px; }
-    .who { min-width: 170px; }
-    .place { font-size: 20px; }
-    .unit-toggle { margin-left: 0; padding: 8px 12px; font-size: 14px; }
-    .search button { flex: 1 1 auto; }
-  }
-  body.embed .credit { display: block; }
+  :root { --ink:#1d2622; --muted:#596660; --bg:#f7f4ee; --card:#ffffff; --line:#e3ddd1; --green:#1c5b43; --soft:#e8f2ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--green); }
+  .wrap { max-width:520px; margin:0 auto; padding:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  h1 { font-size:19px; margin:0 0 4px; color:#163d2d; line-height:1.28; }
+  .sub { font-size:13px; color:var(--muted); margin:0 0 10px; }
+  select, input { width:100%; padding:9px 10px; font:inherit; font-size:14px; border:1px solid #d5cfc2; border-radius:10px; background:#fff; color:var(--ink); }
+  .cgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 12px; }
+  .cgrid label { font-size:11.5px; font-weight:600; color:#163d2d; display:block; }
+  .cgrid input { margin-top:3px; padding:6px 7px; font-size:13.5px; }
+  .top { display:flex; gap:14px; align-items:center; }
+  .dial { width:86px; height:86px; border-radius:50%; display:grid; place-items:center; color:#fff; flex:0 0 auto; }
+  .dial b { font-size:28px; line-height:1; display:block; text-align:center; }
+  .dial span { font-size:11.5px; display:block; text-align:center; opacity:.95; }
+  .who { flex:1; min-width:0; }
+  .place { font-size:16px; font-weight:700; margin:0; line-height:1.25; }
+  .level { font-size:14px; font-weight:600; color:var(--green); margin:2px 0; }
+  .note { font-size:12.5px; color:var(--muted); margin:0; }
+  .btn { font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; border-radius:9px; border:1px solid var(--green); padding:6px 10px; background:#fff; color:var(--green); }
+  .bars { display:flex; align-items:flex-end; gap:2px; height:72px; margin-top:12px; padding-top:6px; border-top:1px dashed var(--line); }
+  .bar { flex:1; border-radius:3px 3px 0 0; min-height:3px; }
+  .bar.peak { outline:2px solid var(--ink); outline-offset:1px; }
+  .axis { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:3px; }
+  .tip { background:var(--soft); border-radius:10px; padding:9px 11px; margin-top:10px; font-size:13px; }
+  .credit { font-size:12px; color:var(--muted); margin-top:10px; text-align:center; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Shine Index: how shiny will your face get today?</h1>
-    <p>A free, open-source 0-10 forecast that turns local heat, dew point, humidity and UV into a face-shine score, plus the hour your T-zone is most likely to shine.</p>
-  </header>
-
-  <div class="search">
-    <input id="q" type="search" placeholder="Search a city, e.g. Houston" autocomplete="off" aria-label="City" />
-    <button id="go">Get my Shine Index</button>
-    <button id="loc" class="ghost">Use my location</button>
-  </div>
-  <div class="status" id="status" role="status"></div>
-
-  <section class="card" id="result" hidden>
-    <div class="result-top">
-      <div class="dial" id="dial"><div><b id="score">-</b><span>/ 10 today</span></div></div>
-      <div class="who">
-        <p class="place" id="place"></p>
-        <p class="level" id="level"></p>
-        <p class="note" id="note"></p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+      <div>
+        <h1>PleasingCare Shine Index</h1>
+        <p class="sub">100% offline 0&ndash;10 daytime T-zone shine estimator (zero GPS / external API calls)</p>
       </div>
-      <button class="ghost unit-toggle" id="unit" title="Switch units">°F / °C</button>
+      <button type="button" class="btn" id="w-unit">&deg;F / &deg;C</button>
     </div>
-    <div class="facts">
-      <div class="fact"><small>Peak shine hour</small><strong id="peak">-</strong></div>
-      <div class="fact"><small>Temp at peak</small><strong id="temp">-</strong></div>
-      <div class="fact"><small>Dew point at peak</small><strong id="dew">-</strong></div>
-      <div class="fact"><small>Humidity / UV</small><strong id="rhuv">-</strong></div>
+    <select id="w-city" aria-label="Select US city seasonal benchmark"></select>
+    <div class="cgrid">
+      <label>Temp (<span class="u">&deg;F</span>)<input type="number" id="w-temp" step="1" /></label>
+      <label>Dew (<span class="u">&deg;F</span>)<input type="number" id="w-dew" step="1" /></label>
+      <label>RH (%)<input type="number" id="w-rh" min="5" max="100" step="1" /></label>
+      <label>UV<input type="number" id="w-uv" min="0" max="13" step="0.5" /></label>
     </div>
-    <div class="bars" id="bars" aria-label="Hourly Shine Index today"></div>
+    <div class="top">
+      <div class="dial" id="w-dial"><div><b id="w-score">-</b><span>/ 10 peak</span></div></div>
+      <div class="who">
+        <p class="place" id="w-place"></p>
+        <p class="level" id="w-level"></p>
+        <p class="note" id="w-meta"></p>
+      </div>
+    </div>
+    <div class="bars" id="w-bars"></div>
     <div class="axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
-    <div class="tip" id="tip"></div>
-    <div class="actions">
-      <button id="share">Share today's score</button>
-      <button id="embed" class="ghost">Embed on my site</button>
-    </div>
-    <textarea id="embedCode" rows="3" readonly></textarea>
-    <div class="credit"><a id="creditLink" href="https://rocksit2013.github.io/shine-index/" target="_blank" rel="noopener">Shine Index</a> by <a href="https://pleasingcare.com/" target="_blank" rel="noopener">PleasingCare</a> · Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
-  </section>
-
-  <section class="card" id="board">
-    <h2 style="margin:0 0 4px;font-size:20px">Today's shiniest US cities</h2>
-    <p class="note" style="margin-bottom:10px">Daytime peak (8 AM to 8 PM local), refreshed every time the page loads.</p>
-    <table>
-      <thead><tr><th>#</th><th>City</th><th>Shine Index</th><th>Peak hour</th></tr></thead>
-      <tbody id="boardBody"><tr><td colspan="4">Loading today's forecast...</td></tr></tbody>
-    </table>
-    <div class="scale" aria-label="Scale">
-      <span style="background:var(--l0)">0-2 Low</span><span style="background:var(--l1)">2-4 Mild</span><span style="background:var(--l2)">4-6 Moderate</span><span style="background:var(--l3)">6-8 High</span><span style="background:var(--l4)">8-10 Very High</span>
-    </div>
-  </section>
-
-  <footer>
-    <p><strong>How it works.</strong> The score weights dew point (up to 5 points), temperature (up to 3), relative humidity (up to 1) and UV index (up to 1). Muggy air slows sweat evaporation, so oil and sweat stay on the skin longer. Read the full <a href="https://github.com/rocksit2013/shine-index/blob/main/METHODOLOGY.md">methodology</a> or check the <a href="https://github.com/rocksit2013/shine-index">source code on GitHub</a>.</p>
-    <p>The Shine Index is a weather-based estimate for everyday planning. It is not a skin test or medical advice, and every face is different.</p>
-    <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Made by <a href="https://pleasingcare.com/" target="_blank" rel="noopener">PleasingCare</a>, makers of oil blotting paper. MIT licensed.</p>
-  </footer>
+    <div class="tip" id="w-tip"></div>
+    <div class="credit"><a href="https://pleasingcare.com/shine-index/" target="_blank" rel="noopener">Full 30-City Shine Index &amp; 125&times;75 mm Blotting Wallets</a> &middot; MIT Open-Source by <a href="https://pleasingcare.com/" target="_blank" rel="noopener">PleasingCare</a></div>
+  </div>
 </div>
-
-<script type="module">
-import { summarizeDay, levelFor, TIPS, formatHour, cToF } from './shine.js';
-
-const HOURLY = 'temperature_2m,relative_humidity_2m,dew_point_2m,uv_index';
-const FORECAST = 'https://api.open-meteo.com/v1/forecast';
-const GEO = 'https://geocoding-api.open-meteo.com/v1/search';
-const BOARD = [
-  ['Miami, FL', 25.77, -80.19], ['Houston, TX', 29.76, -95.37], ['New Orleans, LA', 29.95, -90.07],
-  ['Tampa, FL', 27.95, -82.46], ['Honolulu, HI', 21.31, -157.86], ['San Antonio, TX', 29.42, -98.49],
-  ['Phoenix, AZ', 33.45, -112.07], ['Atlanta, GA', 33.75, -84.39], ['Dallas, TX', 32.78, -96.80],
-  ['Los Angeles, CA', 34.05, -118.24], ['New York, NY', 40.71, -74.01], ['Chicago, IL', 41.88, -87.63],
-  ['Seattle, WA', 47.61, -122.33], ['Denver, CO', 39.74, -104.99],
-];
-const COLORS = ['var(--l0)', 'var(--l1)', 'var(--l2)', 'var(--l3)', 'var(--l4)'];
-const colorFor = (s) => COLORS[Math.min(4, Math.floor((s ?? 0) / 2))];
-
-const $ = (id) => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-if (params.get('embed') === '1') document.body.classList.add('embed');
-let useF = (params.get('units') || (navigator.language || 'en-US')).toLowerCase().includes('us') || params.get('units') === 'f';
-if (params.get('units') === 'c') useF = false;
-let current = null;
-
-const fmtT = (c) => (c == null ? '-' : useF ? `${cToF(c)}°F` : `${Math.round(c)}°C`);
-const setStatus = (msg) => { $('status').textContent = msg || ''; };
-
-async function getJSON(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
-}
-
-async function forecastFor(lat, lon) {
-  const url = `${FORECAST}?latitude=${lat}&longitude=${lon}&hourly=${HOURLY}&forecast_days=1&timezone=auto`;
-  return getJSON(url);
-}
-
-function render(name, data, coords = current?.coords) {
-  const day = summarizeDay(data.hourly);
-  current = { name, day, coords };
-  $('result').hidden = false;
-  if (day.score == null) { $('place').textContent = name; $('level').textContent = 'No forecast data right now.'; return; }
-  const lvl = day.level;
-  $('dial').style.background = colorFor(day.score);
-  $('score').textContent = day.score.toFixed(1);
-  $('place').textContent = name;
-  $('level').textContent = `${lvl.label} shine day`;
-  $('note').textContent = lvl.note;
-  $('peak').textContent = formatHour(day.peak.hour);
-  $('temp').textContent = fmtT(day.peak.tempC);
-  $('dew').textContent = fmtT(day.peak.dewC);
-  $('rhuv').textContent = `${Math.round(day.peak.rh)}% / ${Math.round(day.peak.uv ?? 0)}`;
-  $('tip').innerHTML = `<strong>Today's tip:</strong> ${TIPS[lvl.label]}`;
-  const bars = $('bars');
-  bars.innerHTML = '';
-  day.hours.forEach((h) => {
-    const b = document.createElement('div');
-    b.className = 'bar' + (h === day.peak ? ' peak' : '');
-    b.style.height = `${Math.max(2, (h.score ?? 0) * 10)}%`;
-    b.style.background = colorFor(h.score);
-    b.title = `${formatHour(h.hour)}: ${h.score ?? '-'} / 10`;
-    bars.appendChild(b);
-  });
-  $('embedCode').value = `<iframe src="${embedUrl()}" width="420" height="330" style="border:0;max-width:100%" title="Shine Index for ${name}" loading="lazy"></iframe>`;
-}
-
-function shareUrl() {
-  const u = new URL(location.href.split('?')[0]);
-  if (current?.coords) { u.searchParams.set('lat', current.coords[0]); u.searchParams.set('lon', current.coords[1]); }
-  if (current?.name) u.searchParams.set('name', current.name);
-  return u.toString();
-}
-function embedUrl() { const u = new URL(shareUrl()); u.searchParams.set('embed', '1'); return u.toString(); }
-
-async function showPlace(name, lat, lon) {
-  setStatus(`Checking today's weather for ${name}...`);
-  try {
-    const data = await forecastFor(lat, lon);
-    render(name, data, [Number(lat).toFixed(3), Number(lon).toFixed(3)]);
-    $('creditLink').href = shareUrl();
-    setStatus('');
-  } catch (e) {
-    setStatus('Could not load the forecast. Please try again in a moment.');
+<script>
+/**
+ * PleasingCare Shine Index — 100% Offline, Browser-Only Face-Shine Climate Estimator (v1.1.0)
+ * MIT License · Created by PleasingCare (https://pleasingcare.com/shine-index/)
+ *
+ * Zero network requests, zero GPS / geolocation API calls, and zero external weather service dependencies.
+ * Combines 30 public-domain US city seasonal climate benchmarks with custom local weather inputs
+ * (temperature, dew point, relative humidity, and UV index) entirely inside the browser.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PleasingCareShineIndex = factory();
   }
-}
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
 
-async function searchCity() {
-  const q = $('q').value.trim();
-  if (!q) return;
-  $('go').disabled = true;
-  setStatus(`Looking up "${q}"...`);
-  try {
-    const g = await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=1&language=en&format=json`);
-    const hit = g.results?.[0];
-    if (!hit) { setStatus(`No city found for "${q}". Try adding the state, e.g. "Austin, Texas".`); return; }
-    const label = [hit.name, hit.admin1, hit.country_code === 'US' ? '' : hit.country].filter(Boolean).join(', ');
-    await showPlace(label, hit.latitude, hit.longitude);
-  } catch (e) {
-    setStatus('City search is unavailable right now. Please try again.');
-  } finally {
-    $('go').disabled = false;
-  }
-}
-
-function useLocation() {
-  if (!navigator.geolocation) { setStatus('Location is not available in this browser.'); return; }
-  setStatus('Asking your browser for your location (it stays on your device)...');
-  navigator.geolocation.getCurrentPosition(
-    (p) => showPlace('Your location', p.coords.latitude, p.coords.longitude),
-    () => setStatus('Location permission was declined. You can search a city instead.'),
-    { timeout: 10000, maximumAge: 600000 }
-  );
-}
-
-async function loadBoard() {
-  const lats = BOARD.map((c) => c[1]).join(',');
-  const lons = BOARD.map((c) => c[2]).join(',');
-  try {
-    const data = await getJSON(`${FORECAST}?latitude=${lats}&longitude=${lons}&hourly=${HOURLY}&forecast_days=1&timezone=auto`);
-    const list = Array.isArray(data) ? data : [data];
-    const rows = list.map((d, i) => ({ name: BOARD[i][0], lat: BOARD[i][1], lon: BOARD[i][2], day: summarizeDay(d.hourly) }))
-      .filter((r) => r.day.score != null)
-      .sort((a, b) => b.day.score - a.day.score);
-    $('boardBody').innerHTML = rows.map((r, i) =>
-      `<tr><td>${i + 1}</td><td><a href="#" data-i="${BOARD.findIndex((c) => c[0] === r.name)}">${r.name}</a></td>` +
-      `<td><span class="pill" style="background:${colorFor(r.day.score)}">${r.day.score.toFixed(1)}</span> ${r.day.level.label}</td>` +
-      `<td>${formatHour(r.day.peak.hour)}</td></tr>`).join('');
-    $('boardBody').querySelectorAll('a[data-i]').forEach((a) => a.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      const c = BOARD[Number(a.dataset.i)];
-      showPlace(c[0], c[1], c[2]);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }));
-  } catch (e) {
-    $('boardBody').innerHTML = '<tr><td colspan="4">The city board is unavailable right now.</td></tr>';
-  }
-}
-
-$('go').addEventListener('click', searchCity);
-$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchCity(); });
-$('loc').addEventListener('click', useLocation);
-$('unit').addEventListener('click', () => { useF = !useF; if (current) render(current.name, { hourly: rebuild(current.day.hours) }); });
-$('share').addEventListener('click', async () => {
-  if (!current?.day?.score && current?.day?.score !== 0) return;
-  const text = `Today's Shine Index in ${current.name}: ${current.day.score.toFixed(1)}/10 (${current.day.level.label}), peaking around ${formatHour(current.day.peak.hour)}.`;
-  const url = shareUrl();
-  try {
-    if (navigator.share) await navigator.share({ title: 'Shine Index', text, url });
-    else { await navigator.clipboard.writeText(`${text} ${url}`); setStatus('Copied to your clipboard.'); }
-  } catch (_) {}
-});
-$('embed').addEventListener('click', () => {
-  const t = $('embedCode');
-  t.style.display = t.style.display === 'block' ? 'none' : 'block';
-  t.select();
-});
-
-function rebuild(hours) {
-  return {
-    time: hours.map((h) => h.time), temperature_2m: hours.map((h) => h.tempC),
-    relative_humidity_2m: hours.map((h) => h.rh), dew_point_2m: hours.map((h) => h.dewC), uv_index: hours.map((h) => h.uv),
+  var WEIGHTS = {
+    dewPoint: { max: 5, fromC: 10, toC: 24 },
+    heat:     { max: 3, fromC: 18, toC: 34 },
+    humidity: { max: 1, fromPct: 40, toPct: 85 },
+    uv:       { max: 1, full: 10 }
   };
-}
 
-const pLat = parseFloat(params.get('lat')), pLon = parseFloat(params.get('lon'));
-if (Number.isFinite(pLat) && Number.isFinite(pLon)) {
-  showPlace(params.get('name') || 'Selected place', pLat, pLon);
-} else if (params.get('city')) {
-  $('q').value = params.get('city');
-  searchCity();
-} else if (!document.body.classList.contains('embed')) {
-  showPlace(BOARD[1][0], BOARD[1][1], BOARD[1][2]);
-}
-if (!document.body.classList.contains('embed')) loadBoard();
+  var LEVELS = [
+    { min: 0, label: 'Low', note: 'Matte-friendly conditions. Most skin stays calm.' },
+    { min: 2, label: 'Mild', note: 'Light T-zone shine may appear by late afternoon.' },
+    { min: 4, label: 'Moderate', note: 'Expect noticeable T-zone shine around midday.' },
+    { min: 6, label: 'High', note: 'Surface shine builds within 2 to 3 hours outdoors.' },
+    { min: 8, label: 'Very High', note: 'Warm, muggy air slows evaporation—shine appears fast.' }
+  ];
+
+  var TIPS = {
+    'Low': 'Skip extra setting powder. One quick blot check before close-up photos is usually plenty (~1 oversized sheet/day).',
+    'Mild': 'Slip a slim 8 mm blotting wallet into your bag for a late-afternoon T-zone reset (~1–2 oversized sheets/day).',
+    'Moderate': 'Blot forehead and nose once around lunch: press flat, hold 2 seconds, and lift straight up without rubbing (~2–3 sheets/day).',
+    'High': 'Blot surface oil first before adding any powder so powder never cakes over damp shine (~3–4 oversized sheets/day).',
+    'Very High': 'Let sunscreen or foundation set 10–15 minutes first, then press-and-lift gently at midday and before evening photos (~4+ sheets/day).'
+  };
+
+  var BENCHMARKS = [{"slug": "miami-fl-summer", "city": "Miami", "state": "FL", "season": "Summer", "label": "Miami, FL (Summer Benchmark)", "tempHighC": 32.5, "dewPointC": 24.2, "rhPct": 76, "uvPeak": 10.2, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "miami-fl-winter", "city": "Miami", "state": "FL", "season": "Winter", "label": "Miami, FL (Winter Benchmark)", "tempHighC": 25.0, "dewPointC": 17.5, "rhPct": 68, "uvPeak": 6.2, "sheetsPerDay": 3, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "houston-tx-summer", "city": "Houston", "state": "TX", "season": "Summer", "label": "Houston, TX (Summer Benchmark)", "tempHighC": 34.5, "dewPointC": 23.5, "rhPct": 72, "uvPeak": 9.8, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "new-orleans-la-summer", "city": "New Orleans", "state": "LA", "season": "Summer", "label": "New Orleans, LA (Summer Benchmark)", "tempHighC": 33.2, "dewPointC": 24.0, "rhPct": 77, "uvPeak": 9.6, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "orlando-fl-summer", "city": "Orlando", "state": "FL", "season": "Summer", "label": "Orlando, FL (Summer Benchmark)", "tempHighC": 33.4, "dewPointC": 23.1, "rhPct": 74, "uvPeak": 10.0, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "charleston-sc-summer", "city": "Charleston", "state": "SC", "season": "Summer", "label": "Charleston, SC (Summer Benchmark)", "tempHighC": 31.8, "dewPointC": 22.8, "rhPct": 75, "uvPeak": 9.2, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "charleston-sc-spring", "city": "Charleston", "state": "SC", "season": "Spring", "label": "Charleston, SC (Spring Benchmark)", "tempHighC": 24.5, "dewPointC": 16.2, "rhPct": 67, "uvPeak": 7.5, "sheetsPerDay": 2, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "atlanta-ga-summer", "city": "Atlanta", "state": "GA", "season": "Summer", "label": "Atlanta, GA (Summer Benchmark)", "tempHighC": 31.6, "dewPointC": 20.4, "rhPct": 69, "uvPeak": 9.1, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "austin-tx-summer", "city": "Austin", "state": "TX", "season": "Summer", "label": "Austin, TX (Summer Benchmark)", "tempHighC": 36.2, "dewPointC": 20.8, "rhPct": 60, "uvPeak": 9.9, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "dallas-tx-summer", "city": "Dallas", "state": "TX", "season": "Summer", "label": "Dallas, TX (Summer Benchmark)", "tempHighC": 35.8, "dewPointC": 20.1, "rhPct": 58, "uvPeak": 9.7, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "savannah-ga-summer", "city": "Savannah", "state": "GA", "season": "Summer", "label": "Savannah, GA (Summer Benchmark)", "tempHighC": 32.6, "dewPointC": 22.9, "rhPct": 74, "uvPeak": 9.4, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "nashville-tn-summer", "city": "Nashville", "state": "TN", "season": "Summer", "label": "Nashville, TN (Summer Benchmark)", "tempHighC": 31.9, "dewPointC": 20.2, "rhPct": 68, "uvPeak": 8.9, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "washington-dc-summer", "city": "Washington", "state": "DC", "season": "Summer", "label": "Washington, DC (Summer Benchmark)", "tempHighC": 31.2, "dewPointC": 19.8, "rhPct": 66, "uvPeak": 8.6, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "new-york-ny-summer", "city": "New York", "state": "NY", "season": "Summer", "label": "New York, NY (Summer Benchmark)", "tempHighC": 29.5, "dewPointC": 18.6, "rhPct": 65, "uvPeak": 8.3, "sheetsPerDay": 3, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "new-york-ny-winter", "city": "New York", "state": "NY", "season": "Winter", "label": "New York, NY (Winter Benchmark)", "tempHighC": 4.2, "dewPointC": -3.5, "rhPct": 58, "uvPeak": 2.1, "sheetsPerDay": 1, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "chicago-il-summer", "city": "Chicago", "state": "IL", "season": "Summer", "label": "Chicago, IL (Summer Benchmark)", "tempHighC": 28.4, "dewPointC": 17.8, "rhPct": 65, "uvPeak": 8.0, "sheetsPerDay": 3, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "philadelphia-pa-summer", "city": "Philadelphia", "state": "PA", "season": "Summer", "label": "Philadelphia, PA (Summer Benchmark)", "tempHighC": 30.4, "dewPointC": 18.9, "rhPct": 65, "uvPeak": 8.4, "sheetsPerDay": 3, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "boston-ma-summer", "city": "Boston", "state": "MA", "season": "Summer", "label": "Boston, MA (Summer Benchmark)", "tempHighC": 27.8, "dewPointC": 17.1, "rhPct": 66, "uvPeak": 7.8, "sheetsPerDay": 3, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "honolulu-hi-summer", "city": "Honolulu", "state": "HI", "season": "Summer", "label": "Honolulu, HI (Summer Benchmark)", "tempHighC": 31.0, "dewPointC": 20.6, "rhPct": 66, "uvPeak": 10.8, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "tampa-fl-summer", "city": "Tampa", "state": "FL", "season": "Summer", "label": "Tampa, FL (Summer Benchmark)", "tempHighC": 32.8, "dewPointC": 23.6, "rhPct": 74, "uvPeak": 10.1, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "phoenix-az-summer", "city": "Phoenix", "state": "AZ", "season": "Summer", "label": "Phoenix, AZ (Summer Benchmark)", "tempHighC": 41.2, "dewPointC": 11.5, "rhPct": 24, "uvPeak": 10.6, "sheetsPerDay": 2, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "las-vegas-nv-summer", "city": "Las Vegas", "state": "NV", "season": "Summer", "label": "Las Vegas, NV (Summer Benchmark)", "tempHighC": 39.8, "dewPointC": 7.2, "rhPct": 18, "uvPeak": 10.3, "sheetsPerDay": 2, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "los-angeles-ca-summer", "city": "Los Angeles", "state": "CA", "season": "Summer", "label": "Los Angeles, CA (Summer Benchmark)", "tempHighC": 26.5, "dewPointC": 15.2, "rhPct": 62, "uvPeak": 9.2, "sheetsPerDay": 2, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "san-diego-ca-summer", "city": "San Diego", "state": "CA", "season": "Summer", "label": "San Diego, CA (Summer Benchmark)", "tempHighC": 24.2, "dewPointC": 16.0, "rhPct": 70, "uvPeak": 9.0, "sheetsPerDay": 2, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "san-francisco-ca-summer", "city": "San Francisco", "state": "CA", "season": "Summer", "label": "San Francisco, CA (Summer Benchmark)", "tempHighC": 20.1, "dewPointC": 11.8, "rhPct": 72, "uvPeak": 7.9, "sheetsPerDay": 1, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "seattle-wa-summer", "city": "Seattle", "state": "WA", "season": "Summer", "label": "Seattle, WA (Summer Benchmark)", "tempHighC": 24.5, "dewPointC": 11.6, "rhPct": 56, "uvPeak": 7.2, "sheetsPerDay": 2, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "denver-co-summer", "city": "Denver", "state": "CO", "season": "Summer", "label": "Denver, CO (Summer Benchmark)", "tempHighC": 31.0, "dewPointC": 7.8, "rhPct": 32, "uvPeak": 9.8, "sheetsPerDay": 2, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "minneapolis-mn-summer", "city": "Minneapolis", "state": "MN", "season": "Summer", "label": "Minneapolis, MN (Summer Benchmark)", "tempHighC": 28.2, "dewPointC": 16.9, "rhPct": 63, "uvPeak": 7.9, "sheetsPerDay": 3, "walletPick": "Green Tea or Rose 125x75mm"}, {"slug": "charlotte-nc-summer", "city": "Charlotte", "state": "NC", "season": "Summer", "label": "Charlotte, NC (Summer Benchmark)", "tempHighC": 31.5, "dewPointC": 19.9, "rhPct": 68, "uvPeak": 9.0, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}, {"slug": "san-antonio-tx-summer", "city": "San Antonio", "state": "TX", "season": "Summer", "label": "San Antonio, TX (Summer Benchmark)", "tempHighC": 35.6, "dewPointC": 21.5, "rhPct": 63, "uvPeak": 9.9, "sheetsPerDay": 4, "walletPick": "Bamboo Charcoal 125x75mm (Unscented)"}];
+
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function clamp01(x) { return clamp(x, 0, 1); }
+  function ramp(x, a, b) { return clamp01((x - a) / (b - a)); }
+  function cToF(c) { return c == null ? null : Math.round(c * 9 / 5 + 32); }
+  function fToC(f) { return f == null ? null : Math.round(((f - 32) * 5 / 9) * 10) / 10; }
+
+  function formatHour(hour) {
+    var h = ((hour % 24) + 24) % 24;
+    var suf = h < 12 ? 'AM' : 'PM';
+    var tw = h % 12 === 0 ? 12 : h % 12;
+    return tw + ' ' + suf;
+  }
+
+  function shineScore(o) {
+    if (!o || [o.tempC, o.rh, o.dewC].some(function (v) { return typeof v !== 'number' || isNaN(v); })) return null;
+    var tot = WEIGHTS.dewPoint.max * ramp(o.dewC, WEIGHTS.dewPoint.fromC, WEIGHTS.dewPoint.toC)
+            + WEIGHTS.heat.max * ramp(o.tempC, WEIGHTS.heat.fromC, WEIGHTS.heat.toC)
+            + WEIGHTS.humidity.max * ramp(o.rh, WEIGHTS.humidity.fromPct, WEIGHTS.humidity.toPct)
+            + WEIGHTS.uv.max * clamp01((isFinite(o.uv) ? o.uv : 0) / WEIGHTS.uv.full);
+    return Math.round(Math.min(10, tot) * 10) / 10;
+  }
+
+  function levelFor(s) {
+    if (s == null) return null;
+    var f = LEVELS[0];
+    for (var i = 0; i < LEVELS.length; i++) if (s >= LEVELS[i].min) f = LEVELS[i];
+    return f;
+  }
+
+  /**
+   * Synthesize a smooth 24-hour diurnal weather & Shine Index curve offline from afternoon peak conditions.
+   * Peak heat occurs around 15:00 (3 PM) and peak UV at 13:00 (1 PM), producing realistic afternoon peak shine at 2 PM - 3 PM.
+   */
+  function buildDiurnalCurve(peakOpts) {
+    var tHigh = Number(peakOpts.tempHighC);
+    var dewPeak = Number(peakOpts.dewPointC);
+    var rhAfternoon = clamp(Number(peakOpts.rhPct), 8, 100);
+    var uvMax = Math.max(0, Number(peakOpts.uvPeak || 0));
+    var swingC = rhAfternoon < 35 ? 11.5 : (rhAfternoon < 55 ? 8.5 : 6.2);
+    var hours = [];
+    for (var hr = 0; hr < 24; hr++) {
+      // Diurnal temperature wave: minimum at 05:00, maximum at 15:00
+      var phase = Math.cos(((hr - 15) / 24) * 2 * Math.PI);
+      var norm01 = (phase + 1) / 2; // 0 at 3am-5am trough, 1 at 3pm peak
+      var tempC = Math.round((tHigh - swingC * (1 - norm01)) * 10) / 10;
+      var dewC = Math.round(Math.min(tempC, dewPeak - 1.2 * (1 - norm01)) * 10) / 10;
+      var rh = Math.round(clamp(rhAfternoon + (1 - norm01) * 16, 10, 98));
+      var uv = 0;
+      if (hr >= 7 && hr <= 19) {
+        uv = Math.round(uvMax * Math.max(0, Math.sin(((hr - 7) / 12) * Math.PI)) * 10) / 10;
+      }
+      // Ensure 14:00 (2 PM) reflects exact benchmark peak conditions cleanly
+      if (hr === 14) {
+        tempC = tHigh;
+        dewC = Math.min(tempC, dewPeak);
+        rh = rhAfternoon;
+        uv = uvMax;
+      }
+      var sc = shineScore({ tempC: tempC, dewC: dewC, rh: rh, uv: uv });
+      hours.push({ hour: hr, score: sc, tempC: tempC, dewC: dewC, rh: rh, uv: uv });
+    }
+    var dayPool = hours.filter(function (h) { return h.score != null && h.hour >= 8 && h.hour <= 20; });
+    var peak = dayPool.reduce(function (b, h) { return h.score > b.score ? h : b; }, dayPool[0]);
+    return {
+      score: peak.score,
+      level: levelFor(peak.score),
+      peak: peak,
+      hours: hours
+    };
+  }
+
+  function findBenchmark(query) {
+    if (!query) return BENCHMARKS[2]; // Houston, TX (Summer) default
+    var q = String(query).trim().toLowerCase();
+    var exact = BENCHMARKS.find(function (b) { return b.slug === q || b.label.toLowerCase() === q; });
+    if (exact) return exact;
+    var byCity = BENCHMARKS.find(function (b) {
+      return (b.city + ', ' + b.state).toLowerCase().indexOf(q) !== -1 || b.label.toLowerCase().indexOf(q) !== -1;
+    });
+    return byCity || null;
+  }
+
+  return {
+    WEIGHTS: WEIGHTS,
+    LEVELS: LEVELS,
+    TIPS: TIPS,
+    BENCHMARKS: BENCHMARKS,
+    cToF: cToF,
+    fToC: fToC,
+    formatHour: formatHour,
+    shineScore: shineScore,
+    levelFor: levelFor,
+    buildDiurnalCurve: buildDiurnalCurve,
+    findBenchmark: findBenchmark
+  };
+});
+
+(function () {
+  var SI = window.PleasingCareShineIndex;
+  var el = function (id) { return document.getElementById(id); };
+  var COLORS = ['#7aa892', '#b3be62', '#dfaa3f', '#d97d30', '#c24934'];
+  function colorFor(s) { return COLORS[Math.min(4, Math.floor((s || 0) / 2))]; }
+  var params = new URLSearchParams(window.location.search);
+  var useF = params.get('units') !== 'c';
+  var cur = null;
+  var sel = el('w-city');
+  SI.BENCHMARKS.forEach(function (b) {
+    var o = document.createElement('option');
+    o.value = b.slug; o.textContent = b.label; sel.appendChild(o);
+  });
+  var co = document.createElement('option'); co.value = 'custom'; co.textContent = 'Custom Local Forecast'; sel.appendChild(co);
+  function fmtT(c) { return useF ? SI.cToF(c) + '°F' : Math.round(c * 10) / 10 + '°C'; }
+  function setInputs(tC, dC, rh, uv) {
+    Array.prototype.forEach.call(document.querySelectorAll('.u'), function (s) { s.textContent = useF ? '°F' : '°C'; });
+    el('w-temp').value = useF ? SI.cToF(tC) : tC;
+    el('w-dew').value = useF ? SI.cToF(dC) : dC;
+    el('w-rh').value = Math.round(rh);
+    el('w-uv').value = uv;
+  }
+  function draw(label, slug, tC, dC, rh, uv) {
+    var day = SI.buildDiurnalCurve({ tempHighC: tC, dewPointC: dC, rhPct: rh, uvPeak: uv });
+    cur = { label: label, slug: slug, tC: tC, dC: dC, rh: rh, uv: uv };
+    el('w-dial').style.background = colorFor(day.score);
+    el('w-score').textContent = day.score.toFixed(1);
+    el('w-place').textContent = label;
+    el('w-level').textContent = day.level.label + ' shine · Peak ~' + SI.formatHour(day.peak.hour);
+    el('w-meta').textContent = 'Peak ' + fmtT(day.peak.tempC) + ' · Dew ' + fmtT(day.peak.dewC) + ' · ' + Math.round(day.peak.rh) + '% RH · UV ' + day.peak.uv;
+    el('w-tip').innerHTML = '<strong>Tip:</strong> ' + SI.TIPS[day.level.label];
+    var bars = el('w-bars'); bars.innerHTML = '';
+    day.hours.forEach(function (h) {
+      var b = document.createElement('div');
+      b.className = 'bar' + (h === day.peak ? ' peak' : '');
+      b.style.height = Math.max(4, (h.score || 0) * 10) + '%';
+      b.style.background = colorFor(h.score);
+      bars.appendChild(b);
+    });
+  }
+  function pick(bm) { sel.value = bm.slug; setInputs(bm.tempHighC, bm.dewPointC, bm.rhPct, bm.uvPeak); draw(bm.label, bm.slug, bm.tempHighC, bm.dewPointC, bm.rhPct, bm.uvPeak); }
+  function custom() {
+    var rT = parseFloat(el('w-temp').value), rD = parseFloat(el('w-dew').value), rRh = parseFloat(el('w-rh').value), rUv = parseFloat(el('w-uv').value);
+    if ([rT, rD, rRh].some(isNaN)) return;
+    var tC = useF ? SI.fToC(rT) : rT, dC = Math.min(tC, useF ? SI.fToC(rD) : rD);
+    sel.value = 'custom';
+    draw('Custom Local Weather Estimate', 'custom', tC, dC, Math.max(5, Math.min(100, rRh)), Math.max(0, Math.min(13, isNaN(rUv) ? 0 : rUv)));
+  }
+  sel.addEventListener('change', function () { if (sel.value === 'custom') custom(); else pick(SI.findBenchmark(sel.value)); });
+  ['w-temp', 'w-dew', 'w-rh', 'w-uv'].forEach(function (id) { el(id).addEventListener('input', custom); });
+  el('w-unit').addEventListener('click', function () { useF = !useF; if (cur) { setInputs(cur.tC, cur.dC, cur.rh, cur.uv); draw(cur.label, cur.slug, cur.tC, cur.dC, cur.rh, cur.uv); } });
+  pick((params.get('city') && SI.findBenchmark(params.get('city'))) || SI.BENCHMARKS[2]);
+})();
 </script>
 </body>
 </html>
